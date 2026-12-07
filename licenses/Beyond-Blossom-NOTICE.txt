@@ -1,0 +1,18 @@
+Beyond Blossom
+Copyright 2026 Beyond Blossom contributors
+
+This distribution contains modified software originally developed by
+PyMatching contributors (Copyright 2022–2026), including Oscar Higgott
+and Craig Gidney. Original file-level notices are preserved.
+
+Source snapshot: Edgarrrrrr/PyMatching-experiments,
+commit 241160314087e5ae698c6e76c3c055a11c3ad422.
+The project changes package names, backend organization, primal inlining,
+public interfaces, predecoding, and artifact-evaluation workflows.
+
+The native extension includes code from Stim (Apache-2.0) and pybind11
+(BSD-3-Clause). Their license texts accompany this distribution in licenses/.
+GoogleTest is a separately supplied test dependency.
+
+The external benchmark adapters and their bundled dependencies retain their
+own licenses; see AE/external/THIRD_PARTY_NOTICES.md in the source repository.

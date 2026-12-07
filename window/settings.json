@@ -1,0 +1,23 @@
+{
+  "common": {
+    "SBB_WINDOW_STREAM_SPLIT": "1",
+    "SBB_WINDOW_GRANULAR": "1",
+    "SBB_WINDOW_REUSE": "1",
+    "SBB_WINDOW_ACTIONS": "2",
+    "SBB_WINDOW_SIMD": "avx512vl",
+    "SBB_WINDOW_GRID_DICT": "1",
+    "SBB_WINDOW_EDGE_LOOKUP": "3",
+    "OMP_NUM_THREADS": "1"
+  },
+  "window-sync": {},
+  "window-async-css": {
+    "SBB_WINDOW_CORE_KERNEL": "1",
+    "SBB_WINDOW_CSS_ROUTER": "2",
+    "SBB_WINDOW_CSS_QUEUE": "8",
+    "SBB_WINDOW_CSS_MAIN": "0",
+    "SBB_WINDOW_FINAL_AGGREGATE": "1"
+  },
+  "window-temporal": {
+    "SBB_WINDOW_PIPE_NATIVE_TABLES": "2"
+  }
+}

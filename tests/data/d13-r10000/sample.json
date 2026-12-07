@@ -1,0 +1,15 @@
+{
+  "distance": 13,
+  "rounds": 10000,
+  "p": 0.001,
+  "shots": 1,
+  "detectors": 1680000,
+  "seed": 1363880019046412116,
+  "original_shot": 7471,
+  "cohort": "d13",
+  "shard": "d13-b0000",
+  "model": "rotated_memory_x, four noise parameters equal p",
+  "graph.bin": "378e9ee1abf70c7876be7f42ed0689f471db831244790828ea2270d19a26ee57",
+  "shots.bin": "561a4538c9e900d27dc4025ca56a8363bcc55914c971d8d723619334649620e0",
+  "truth.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+}

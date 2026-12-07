@@ -1,0 +1,6 @@
+/build*/
+/_deps/
+/input/
+__pycache__/
+*.py[cod]
+.venv/

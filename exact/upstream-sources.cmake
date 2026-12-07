@@ -1,0 +1,44 @@
+# Native translation units shared by the exact-engine builds.
+set(exact_upstream_sources
+    beyond_blossom/structured/decoder.cc
+    beyond_blossom/unstructured/predecode/one_hop_predecoder.cc
+    beyond_blossom/driver/namespaced_main.cc
+    beyond_blossom/driver/mwpm_decoding.cc
+    beyond_blossom/unstructured/flooder/graph.cc
+    beyond_blossom/unstructured/flooder/detector_node.cc
+    beyond_blossom/unstructured/interop/compressed_edge.cc
+    beyond_blossom/unstructured/flooder/graph_fill_region.cc
+    beyond_blossom/unstructured/flooder/match.cc
+    beyond_blossom/unstructured/matcher/alternating_tree.cc
+    beyond_blossom/unstructured/matcher/mwpm.cc
+    beyond_blossom/unstructured/interop/region_edge.cc
+    beyond_blossom/unstructured/interop/mwpm_event.cc
+    beyond_blossom/unstructured/tracker/flood_check_event.cc
+    beyond_blossom/unstructured/diagram/animation_main.cc
+    beyond_blossom/unstructured/diagram/mwpm_diagram.cc
+    beyond_blossom/unstructured/search/search_graph.cc
+    beyond_blossom/unstructured/search/search_detector_node.cc
+    beyond_blossom/unstructured/search/search_flooder.cc
+    beyond_blossom/driver/user_graph.cc
+    beyond_blossom/rand/rand_gen.cc
+    beyond_blossom/driver/backend_user_graph.cc
+    beyond_blossom/driver/decoder_strategy.cc
+    beyond_blossom/structured/diagram/mwpm_diagram.cc
+    beyond_blossom/structured/driver/component_decoder.cc
+    beyond_blossom/structured/driver/shared_component_decoder.cc
+    beyond_blossom/structured/driver/mwpm_decoding.cc
+    beyond_blossom/structured/flooder/detector_node.cc
+    beyond_blossom/structured/flooder/graph.cc
+    beyond_blossom/structured/flooder/graph_fill_region.cc
+    beyond_blossom/structured/flooder/match.cc
+    beyond_blossom/structured/flooder_matcher_interop/compressed_edge.cc
+    beyond_blossom/structured/flooder_matcher_interop/mwpm_event.cc
+    beyond_blossom/structured/flooder_matcher_interop/region_edge.cc
+    beyond_blossom/structured/matcher/alternating_tree.cc
+    beyond_blossom/structured/matcher/mwpm.cc
+    beyond_blossom/structured/search/search_detector_node.cc
+    beyond_blossom/structured/search/search_flooder.cc
+    beyond_blossom/structured/search/search_graph.cc
+    beyond_blossom/structured/tracker/flood_check_event.cc
+)
+list(TRANSFORM exact_upstream_sources PREPEND "${SBB_BB_SOURCE}/src/")

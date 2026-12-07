@@ -1,0 +1,32 @@
+{
+  "distance": 5,
+  "rounds": 13,
+  "p": 0.003,
+  "shots": 17,
+  "detectors": 312,
+  "stim": "1.16.0",
+  "numpy": "2.5.5",
+  "model": "rotated_memory_x, four noise knobs p, Stim circuit detector sampler batch=32",
+  "truth.txt": "f7a4c8739050fdcf577914fdfb585c1daa3a1f390a780d55c75a5f04c920c76e",
+  "shots.bin": "3c2ed5cfd6e413611f588dbbdceeae18a3d6f4bfa0f2a0759970237dca81d4be",
+  "selections": [
+    {
+      "seed": 81261127,
+      "sample_size": 16,
+      "indices": [
+        0,
+        15
+      ],
+      "selection": "first through last, inclusive"
+    },
+    {
+      "seed": 81261128,
+      "sample_size": 16384,
+      "indices": [
+        5380
+      ],
+      "selection": "window correction above the full-graph minimum"
+    }
+  ],
+  "graph.bin": "51e027e1e989149fb860562716620ed2ec84e740c3fab9095e52cc9589ec609a"
+}

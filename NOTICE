@@ -1,0 +1,11 @@
+Streaming Beyond Blossom
+
+The streaming decoders and experiment drivers in this distribution accompany
+“Practical Streaming Decoding of Surface Codes on a Single CPU” by Riling Li.
+
+The decoder uses Beyond Blossom and Stim. The streaming kernels include
+adaptations of Beyond Blossom and PyMatching for temporal fusion, window
+processing and long trajectories. Original file notices are retained.
+See licenses/Beyond-Blossom-NOTICE.txt for upstream attribution and
+licenses/Stim.txt for the Stim license. The CMake build downloads the
+pinned upstream source trees as specified in cmake/Dependencies.cmake.

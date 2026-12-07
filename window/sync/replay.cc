@@ -1,0 +1,29 @@
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include "fast_window.h"
+#include "tuning/arrival_replay.h"
+#include "tuning/worker_cpus.h"
+int main(int argc,char** argv) try {
+    if(argc!=5 || (std::string(argv[4])!="--paced" && std::string(argv[4])!="--unpaced")) throw std::invalid_argument("usage: window_replay METHOD DATA SHOTS --paced");
+    auto dir=std::filesystem::path(argv[2]);
+    sbb::Graph graph((dir/"graph.bin").string());
+    std::ifstream f(dir/"shots.bin",std::ios::binary);
+    if(!f) throw std::runtime_error("shots.bin is missing");
+    sbb::timing::CpuBudget budget;
+    sbb::FastWindowDecoder decoder(graph,budget.workers());
+    auto read=[&](std::vector<uint32_t>& shot){
+        if(f.peek()==EOF) return false;
+        uint32_t count=0;
+        f.read(reinterpret_cast<char*>(&count),4);
+        if(!f || count>uint32_t(graph.offset(graph.rounds+1))) throw std::runtime_error("invalid event count");
+        shot.resize(count);
+        f.read(reinterpret_cast<char*>(shot.data()),size_t(count)*4);
+        if(!f || !std::is_sorted(shot.begin(),shot.end()) || std::adjacent_find(shot.begin(),shot.end())!=shot.end() ||
+            (!shot.empty() && shot.back()>=uint32_t(graph.offset(graph.rounds+1)))) throw std::runtime_error("invalid sparse shot");
+        return true;
+    };
+    sbb::timing::replay(decoder,graph,std::stoi(argv[3]),read,std::string(argv[4])=="--paced"?1000:0);
+    return 0;
+} catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
