@@ -31,8 +31,7 @@ public:
         const int base = g.offset(start);
         const int n = g.offset(end) - base;
         beyond_blossom::BackendUserGraph local(n, 1);
-        beyond_blossom::StaticGridSpec spec{
-            size_t(g.distance), size_t(end - start - 1), true, {}, {}};
+        beyond_blossom::StaticGridSpec spec{size_t(g.distance), size_t(end - start - 1), true, {}, {}};
         for (int t = start; t < end; ++t) {
             for (int u = g.offset(t); u < g.offset(t + 1); ++u) {
                 auto xy = g.xy(u);
@@ -41,8 +40,7 @@ public:
             g.for_layer(t, [&](Edge e) {
                 if (e.v >= 0 && e.u > e.v) std::swap(e.u, e.v);
                 int u = e.u - base;
-                if (u < 0 || u >= n)
-                    throw std::logic_error("Layer does not own the earlier endpoint");
+                if (u < 0 || u >= n) throw std::logic_error("Layer does not own the earlier endpoint");
                 bool cut = e.v >= base + n;
                 int v = cut || e.v < 0 ? -1 : e.v - base;
                 if (v < -1 || (e.w & 1) || e.w <= 0)
@@ -120,19 +118,19 @@ private:
 };
 
 // Reduce a sparse list of parity toggles to a unique syndrome.
-template<class T>
-void parity_reduce(std::vector<T>& events) {
+template <class T> void parity_reduce(std::vector<T>& events) {
     std::sort(events.begin(), events.end());
     size_t out = 0;
     for (size_t i = 0; i < events.size();) {
         size_t j = i + 1;
-        while (j < events.size() && events[j] == events[i]) ++j;
+        while (j < events.size() && events[j] == events[i])
+            ++j;
         if ((j - i) & 1) events[out++] = events[i];
         i = j;
     }
     events.resize(out);
 }
-}
+} // namespace
 
 struct WindowDecoder::Impl {
     const Graph& graph;
@@ -148,7 +146,8 @@ struct WindowDecoder::Impl {
 
     std::vector<int> plan_key(int start, int end) const {
         std::vector<int> key{end == graph.rounds + 1};
-        for (int t = start; t < end; ++t) key.push_back(graph.layer_type(t));
+        for (int t = start; t < end; ++t)
+            key.push_back(graph.layer_type(t));
         return key;
     }
 
@@ -184,8 +183,10 @@ struct WindowDecoder::Impl {
         const int limit = graph.offset(commit_end) - base;
         auto& plan = *plans.at(plan_key(holding_from, end));
         syndrome.clear();
-        for (auto u : held) syndrome.push_back(u - base);
-        for (auto u : data) syndrome.push_back(u - base);
+        for (auto u : held)
+            syndrome.push_back(u - base);
+        for (auto u : data)
+            syndrome.push_back(u - base);
         parity_reduce(syndrome);
         edges.clear();
         if (!syndrome.empty()) plan.decoder->decode_to_edges(syndrome, edges);
@@ -212,7 +213,8 @@ struct WindowDecoder::Impl {
     }
 };
 
-WindowDecoder::WindowDecoder(const Graph& graph) : impl_(std::make_unique<Impl>(graph)) {}
+WindowDecoder::WindowDecoder(const Graph& graph) : impl_(std::make_unique<Impl>(graph)) {
+}
 WindowDecoder::~WindowDecoder() = default;
 
 void WindowDecoder::reset() {
@@ -224,7 +226,13 @@ void WindowDecoder::reset() {
 void WindowDecoder::push(std::span<const uint32_t> events, bool final, std::vector<Edge>* trace) {
     impl_->push(events, final, trace);
 }
-int64_t WindowDecoder::weight() const { return impl_->cost; }
-int WindowDecoder::prediction() const { return impl_->pred; }
-bool WindowDecoder::flagged() const { return impl_->flagged; }
+int64_t WindowDecoder::weight() const {
+    return impl_->cost;
 }
+int WindowDecoder::prediction() const {
+    return impl_->pred;
+}
+bool WindowDecoder::flagged() const {
+    return impl_->flagged;
+}
+} // namespace sbb

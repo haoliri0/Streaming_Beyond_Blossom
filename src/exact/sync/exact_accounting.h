@@ -18,8 +18,8 @@ class FusionAccounting {
     using Result = beyond_blossom::MatchingResult;
 
     Node* base_ = nullptr;
-    lazy::SparseNodes* pool_=nullptr;
-    uint32_t physical(const Node* n) const {return pool_?pool_->id(n):static_cast<uint32_t>(n-base_);}
+    lazy::SparseNodes* pool_ = nullptr;
+    uint32_t physical(const Node* n) const { return pool_ ? pool_->id(n) : static_cast<uint32_t>(n - base_); }
     std::vector<uint8_t> changed_;
     std::vector<uint32_t> old_sources_;
 
@@ -30,9 +30,10 @@ class FusionAccounting {
         const auto& cycle = r->blossom_children;
         if (cycle.empty()) return out;
         auto* exposed = external_source->region_that_arrived;
-        while (exposed && exposed->blossom_parent != r) exposed = exposed->blossom_parent;
+        while (exposed && exposed->blossom_parent != r)
+            exposed = exposed->blossom_parent;
         auto pos = std::find_if(cycle.begin(), cycle.end(),
-            [exposed](const auto& c) { return c.region == exposed; });
+                                [exposed](const auto& c) { return c.region == exposed; });
         if (pos == cycle.end()) throw std::logic_error("Exposed source outside blossom");
         size_t i = static_cast<size_t>(pos - cycle.begin());
         out += internal(exposed, external_source);
@@ -60,21 +61,21 @@ class FusionAccounting {
             changed_[id] = 1;
             old_sources_.push_back(id);
         } else {
-            for (const auto& c : r->blossom_children) mark_sources(c.region);
+            for (const auto& c : r->blossom_children)
+                mark_sources(c.region);
         }
     }
 
     void add_if_representative(uint32_t id, Result& out) const {
-        const Node* seed = pool_?pool_->find(id):base_+id;
+        const Node* seed = pool_ ? pool_->find(id) : base_ + id;
         const Region* r = seed->region_that_arrived_top;
         const auto& edge = r->match.edge;
-        if (edge.loc_from == seed && (!edge.loc_to || seed < edge.loc_to))
-            out += component(r);
+        if (edge.loc_from == seed && (!edge.loc_to || seed < edge.loc_to)) out += component(r);
     }
 
 public:
-    void init(Node* base, size_t n,lazy::SparseNodes* pool=nullptr) {
-        pool_=pool;
+    void init(Node* base, size_t n, lazy::SparseNodes* pool = nullptr) {
+        pool_ = pool;
         base_ = base;
         changed_.resize(n);
     }
@@ -92,13 +93,16 @@ public:
     }
 
     void settle(std::span<const uint32_t> new_sources, Result& total) {
-        for (auto id : new_sources) add_if_representative(id,total);
-        for (auto id : old_sources_) add_if_representative(id,total);
+        for (auto id : new_sources)
+            add_if_representative(id, total);
+        for (auto id : old_sources_)
+            add_if_representative(id, total);
         clear();
     }
 
     void clear() {
-        for (auto id : old_sources_) changed_[id] = 0;
+        for (auto id : old_sources_)
+            changed_[id] = 0;
         old_sources_.clear();
     }
 };

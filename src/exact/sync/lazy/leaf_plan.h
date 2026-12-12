@@ -15,13 +15,14 @@ struct LeafPlan {
     FlatLeafPredecoder flat;
     StructuredLeafPredecoder structured;
     std::vector<uint64_t> local_ids;
-    explicit LeafPlan(int size) : graph(size,1) {}
-    const auto& run(std::span<const uint32_t> events,uint32_t base) {
+    explicit LeafPlan(int size) : graph(size, 1) {}
+    const auto& run(std::span<const uint32_t> events, uint32_t base) {
         local_ids.clear();
-        for (auto u:events) local_ids.push_back(u-base);
-        pre.prepare(graph,local_ids,{});
+        for (auto u : events)
+            local_ids.push_back(u - base);
+        pre.prepare(graph, local_ids, {});
         pre.run();
         return pre;
     }
 };
-}
+} // namespace sbb::lazy

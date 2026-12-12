@@ -39,7 +39,7 @@ bool read_shot(std::istream& input, uint32_t detectors, std::vector<uint32_t>& e
     return true;
 }
 
-}  // namespace
+} // namespace
 
 int main(int argc, char** argv) try {
     if (argc < 2 || argc > 3) throw std::invalid_argument("usage: full-graph DATA_DIR [SHOTS]");
@@ -57,11 +57,12 @@ int main(int argc, char** argv) try {
             if (argc == 3) throw std::runtime_error("fewer shots in file than requested");
             break;
         }
-        if (shot == 0) decoder.decode(events);  // Warm up as in the full-graph experiment.
+        if (shot == 0) decoder.decode(events); // Warm up as in the full-graph experiment.
         auto start = clock::now();
         auto [prediction, weight] = decoder.decode(events);
         auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now() - start).count();
-        std::cout << shot << ',' << events.size() << ',' << prediction << ',' << weight << ",0," << ns << '\n';
+        std::cout << shot << ',' << events.size() << ',' << prediction << ',' << weight << ",0," << ns
+                  << '\n';
     }
 } catch (const std::exception& e) {
     std::cerr << "full-graph: " << e.what() << '\n';

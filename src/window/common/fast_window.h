@@ -23,16 +23,17 @@ public:
     // Additional final-window measurements may arrive while earlier d-round
     // blocks are being processed. stop is the exclusive detector time.
     void advance_final_carry();
-    void advance_final_window(std::span<const uint32_t> events,int stop);
+    void advance_final_window(std::span<const uint32_t> events, int stop);
     // stop is the exclusive detector time for the real measured prefix.
-    void prepare_final_prefix(std::span<const uint32_t> events,int stop);
-    void finish_final_suffix(std::span<const uint32_t> events,std::vector<Edge>* trace=nullptr);
+    void prepare_final_prefix(std::span<const uint32_t> events, int stop);
+    void finish_final_suffix(std::span<const uint32_t> events, std::vector<Edge>* trace = nullptr);
     int64_t weight() const;
     int prediction() const;
     bool flagged() const;
+
 private:
     friend struct WindowCursor;
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };
-}
+} // namespace sbb

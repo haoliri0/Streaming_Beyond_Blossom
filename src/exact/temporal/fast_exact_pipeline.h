@@ -11,12 +11,13 @@ namespace sbb {
 class PipelinedExactDecoder {
     struct Impl;
     std::unique_ptr<Impl> p_;
+
 public:
-    using Frame = std::pair<int,int64_t>;
-    PipelinedExactDecoder(const Graph&,std::span<const int> worker_cpus,int overlap_rounds=0);
+    using Frame = std::pair<int, int64_t>;
+    PipelinedExactDecoder(const Graph&, std::span<const int> worker_cpus, int overlap_rounds = 0);
     ~PipelinedExactDecoder();
     void reset();
-    void submit(std::span<const uint32_t>,bool final);
+    void submit(std::span<const uint32_t>, bool final);
     void poll();
     // Sleep until either the oldest leaf completes or the absolute monotonic
     // deadline expires. Enable FAST_EXACT_PARK_COORD to publish wakeups.
@@ -30,4 +31,4 @@ public:
     int64_t weight() const;
     FastExactDecoder::Stats stats() const;
 };
-}
+} // namespace sbb

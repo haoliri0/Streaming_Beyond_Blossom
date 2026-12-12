@@ -17,8 +17,7 @@ public:
     explicit WindowDecoder(const Graph& graph);
     ~WindowDecoder();
     void reset();
-    void push(std::span<const uint32_t> events, bool final,
-              std::vector<Edge>* committed_trace = nullptr);
+    void push(std::span<const uint32_t> events, bool final, std::vector<Edge>* committed_trace = nullptr);
     int64_t weight() const;
     int prediction() const;
 
@@ -30,4 +29,4 @@ private:
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };
-}
+} // namespace sbb

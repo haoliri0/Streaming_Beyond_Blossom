@@ -15,7 +15,9 @@ namespace bb = beyond_blossom;
 // One uncut solve for each of the disconnected X and Z components, exactly
 // as in BB's serial structured decoder. All edges use the one global scale.
 class FullDecoder {
-    struct Address { uint32_t component, index; };
+    struct Address {
+        uint32_t component, index;
+    };
     std::vector<Address> address_;
     std::array<std::unique_ptr<bb::structured::Mwpm>, 2> solvers_;
     std::array<std::vector<uint64_t>, 2> seeds_;
@@ -44,13 +46,12 @@ public:
         // (grid construction, predecode, flooding, blossom) are upstream BB.
         for (size_t component = 0; component < solvers_.size(); ++component) {
             if (specs[component].coordinates.empty())
-                continue;  // A one-round X memory can contain only X detectors.
+                continue; // A one-round X memory can contain only X detectors.
             bb::structured::MatchingGraph matching(specs[component].coordinates.size(), 1, g.scale);
             for (int t = 0; t <= g.rounds; ++t)
                 g.for_layer(t, [&](Edge e) {
                     auto a = address_[e.u];
-                    if (a.component != component)
-                        return;
+                    if (a.component != component) return;
                     auto& u = matching.nodes[a.index];
                     if (e.v == -1) {
                         // Upstream's static-grid builder expects physical boundary first.
@@ -71,8 +72,8 @@ public:
                     }
                 });
             matching.configure_grid(specs[component]);
-            solvers_[component] = std::make_unique<bb::structured::Mwpm>(
-                bb::structured::GraphFlooder(std::move(matching)));
+            solvers_[component] =
+                std::make_unique<bb::structured::Mwpm>(bb::structured::GraphFlooder(std::move(matching)));
             solvers_[component]->configure_predecode(true);
         }
     }
@@ -87,8 +88,8 @@ public:
         bb::MatchingResult result;
         for (size_t c = 0; c < solvers_.size(); ++c)
             if (solvers_[c])
-                result += bb::structured::decode_detection_events_for_up_to_64_observables(
-                    *solvers_[c], seeds_[c], false);
+                result += bb::structured::decode_detection_events_for_up_to_64_observables(*solvers_[c],
+                                                                                           seeds_[c], false);
         return {result.obs_mask, result.weight};
     }
 };
