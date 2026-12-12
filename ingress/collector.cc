@@ -6,6 +6,8 @@ int main(int argc,char** argv)try{
     int fd=std::stoi(argv[1]),n=std::stoi(argv[2]);struct Row{Result r;int64_t ack;};std::vector<Row> rows(n);Ring ring("SBB_LIVE_RESULT_RING_FD");const bool spin=polling_collector();
     for(int i=0;i<n;++i){
         auto& row=rows[i];
+        // Timestamp the complete frame in the receiving process. A sender
+        // timestamp would omit time spent waiting in the result queue.
         if(ring){
             auto payload=ring.peek();check(payload.size()==sizeof(Result),"Invalid shared result");
             std::memcpy(&row.r,payload.data(),sizeof(Result));row.ack=now();ring.pop();

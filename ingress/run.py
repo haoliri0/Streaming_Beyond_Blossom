@@ -12,35 +12,21 @@ import socket
 import statistics
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def physical_cpus():
-    """Pick one allowed logical CPU per physical (package, core) pair."""
-    cores = {}
-    for cpu in sorted(os.sched_getaffinity(0)):
-        topology = Path(f"/sys/devices/system/cpu/cpu{cpu}/topology")
-        key = tuple((topology / part).read_text().strip()
-                    for part in ("physical_package_id", "core_id"))
-        cores.setdefault(key, cpu)
-    return list(cores.values())
+sys.path.insert(0, str(ROOT / "tools"))
+from runtime import cpu_topology, physical_cpus, settings_for
 
 
 def validate_cpus(value):
-    if value is None:
-        cpus = physical_cpus()[:4]
-    else:
-        cpus = list(map(int, value.split(",")))
-    if len(cpus) != 4 or not set(cpus) <= os.sched_getaffinity(0):
+    topology = cpu_topology()
+    cpus = physical_cpus(topology)[:4] if value is None else list(map(int, value.split(",")))
+    if len(cpus) != 4 or not set(cpus) <= topology.keys():
         raise ValueError("Select four allowed physical CPUs (producer, receiver, decoder, decoder).")
-    tags = set()
-    for cpu in cpus:
-        path = Path(f"/sys/devices/system/cpu/cpu{cpu}/topology")
-        tags.add(tuple((path / key).read_text() for key in ("physical_package_id", "core_id")))
-    if len(tags) != 4:
+    if len({topology[cpu] for cpu in cpus}) != 4:
         raise ValueError("Each role needs a distinct physical core.")
     return cpus
 
@@ -220,8 +206,7 @@ def main():
 
 
 def window_environment():
-    settings = json.loads((ROOT / "window/settings.json").read_text())
-    defaults = settings["common"] | settings["window-sync"]
+    defaults = settings_for("window-sync")
     defaults.pop("SBB_WINDOW_SIMD", None)  # Select the host implementation unless explicitly requested.
     return {key: os.environ.get(key, value) for key, value in defaults.items()}
 

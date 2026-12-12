@@ -5,6 +5,11 @@ import os
 from pathlib import Path
 import struct
 
+if __package__:
+    from .runtime import cpu_topology, physical_cpus, settings_for
+else:
+    from runtime import cpu_topology, physical_cpus, settings_for
+
 ROOT = Path(__file__).resolve().parents[1]
 # The defaults correspond to the throughput or accuracy experiment using each engine.
 DEFAULT_CORES = {
@@ -14,21 +19,10 @@ DEFAULT_CORES = {
 }
 
 
-def cpu_topology():
-    physical = {}
-    for cpu in sorted(os.sched_getaffinity(0)):
-        topo = Path(f"/sys/devices/system/cpu/cpu{cpu}/topology")
-        physical[cpu] = tuple(int((topo / field).read_text()) for field in ("physical_package_id", "core_id"))
-    return physical
-
-
 def choose_cpus(engine, requested):
     topology = cpu_topology()
     if requested is None:
-        representatives = {}
-        for cpu, core in topology.items():
-            representatives.setdefault(core, cpu)
-        cpus = list(representatives.values())[:DEFAULT_CORES[engine]]
+        cpus = physical_cpus(topology)[:DEFAULT_CORES[engine]]
         if len(cpus) < DEFAULT_CORES[engine]:
             raise ValueError(f"{engine} defaults to {DEFAULT_CORES[engine]} physical cores; use --cpus to choose a smaller supported layout")
     else:
@@ -93,8 +87,7 @@ def main():
         env["OMP_NUM_THREADS"] = "1"
         argv = [str(data), str(count)]
         if engine.startswith("window-"):
-            settings = json.loads((ROOT / "window/settings.json").read_text())
-            env.update(settings["common"] | settings[engine])
+            env.update(settings_for(engine))
             env["SBB_WINDOW_SIMD"] = simd
         if engine == "exact-sync":
             tag = "epoch-exact" if len(cpus) == 1 else "css-epoch-exact"
@@ -108,7 +101,7 @@ def main():
             if simd == "scalar":
                 raise ValueError("the temporal fusion kernels require an AVX2-capable CPU")
             version = engine.rsplit("-", 1)[1]
-            env.update(json.loads((ROOT / "exact" / version / "environment.json").read_text()))
+            env.update(settings_for(engine))
             env["FAST_EXACT_GRID_SIMD"] = simd
             mid = len(cpus) // 2
             workers = ":".join((",".join(map(str, cpus[1:mid])), str(cpus[mid]),

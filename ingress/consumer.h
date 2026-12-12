@@ -93,6 +93,8 @@ template<class Decoder> void consume(const sbb::Graph& g,Decoder& solver,int dat
                 answer.frame=solver.prediction();answer.weight=solver.weight();
                 if constexpr(requires{solver.flagged();})answer.flag=solver.flagged();
             }
+            // The final service interval includes extracting the result.
+            // Transmission and collector scheduling are measured separately.
             auto done=now();
             if(h.final){
                 answer.magic=result_magic;answer.shot=i;answer.blocks=k+1;answer.events=n;

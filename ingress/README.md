@@ -1,25 +1,18 @@
-# Paced feedback replay
+# Feedback replay
 
-The Figure 4 experiment uses a syndrome producer, a two-core decoder and a result collector on one Linux host. With a 1,000 ns round period the producer starts a new 10,000-round trajectory every 10 ms on the same absolute schedule. The decoder receives each block after its last scheduled round. The collector records receipt of the complete weight, logical frame and window flag.
+A producer, a two-core decoder and a collector use four physical cores on one Linux host. The default 1 MHz clock starts each 10,000-round trajectory every 10 ms, even if the previous result is pending.
 
-From the repository root, build the default CMake targets and run:
-
-```sh
-python3 ingress/run.py exact tests/data/d5-r13 --out build/ingress-exact-demo
-python3 ingress/run.py window tests/data/d5-r13 --out build/ingress-window-demo
-```
-
-Each command selects four distinct physical cores from the allowed affinity mask. Use `--cpus P,R,D,W` to set the producer, receiver and two decoder cores explicitly. Choose an empty output directory for each run. The native drivers use Linux task affinity, memfd, UNIX sockets and seccomp. Standard CTest includes both demonstrations on hosts with at least four available physical cores.
-
-The default transport uses two bounded, single-producer/single-consumer shared-memory rings with 16 slots each. The producer passes only graph geometry and arrived syndrome data to the decoder. After setup the decoder's threads are denied new file opens. The graph and data files use the format described in the root README. A custom input requires a paired CSV with `shot,events,pred,weight,flag`. Use the full-graph reference for fusion or a reference sliding-window replay for the window. Select it with `--reference path/to/reference.csv`.
-
-`paired.csv` contains checked outputs and host monotonic timestamps for every trajectory. Its `feedback_ns` column is the time from the scheduled final round to receipt of the result. Its `final_service_ns` column measures only the last decoder call. Backlog from preceding trajectories contributes to the first quantity. `summary.json` reports the mean and nearest-rank P99 across this invocation. The short demonstration checks ordering and decoder output. The reported latencies depend on the input, hardware, build and system load.
-
-The default packet contains up to `d` rounds. The final packet includes the data-qubit readout. The fusion driver also supports the paper's alternative terminal schedule:
+Run from the repository root after [building](../README.md#build-and-replay). Each run needs a new or empty output directory.
 
 ```sh
-python3 ingress/run.py exact tests/data/d13-r10000 --bulk 8 --tail 3 \
-  --out build/ingress-short-tail
+python3 ingress/run.py exact tests/data/d5-r13 --out build/feedback-exact
+python3 ingress/run.py window tests/data/d5-r13 --out build/feedback-window
+python3 ingress/run.py exact tests/data/d13-r10000 --bulk 8 --tail 3 --out build/short-tail
 ```
 
-For 10,000 rounds this sends an initial 5-round packet, 1,249 packets of 8 rounds and a final 3-round packet. The standard sliding window uses its distance-sized cadence. Use `--transport socket` or `--transport socket-poll` for the alternative UNIX-socket transports.
+- `--cpus P,R,D,W` assigns the producer, receiver and decoder pair.
+- Default packets carry up to `d` rounds. The final packet includes data readout. The short-tail example sends 5 rounds, 1,249 packets of 8, then 3 rounds. Only exact fusion accepts a custom schedule.
+- The default transport uses two 16-slot shared-memory rings. Alternatives are `--transport socket` and `--transport socket-poll`. The drivers use Linux affinity, memfd, UNIX sockets and seccomp.
+- For new data, use `--reference file.csv` with `shot,events,pred,weight,flag` from `full-graph` for fusion or `window-sync` for the window.
+
+In `paired.csv`, `feedback_ns` runs from the scheduled final round until the collector has the complete result. It includes backlog and transfer time. `final_service_ns` covers only the last decoder call and result extraction. `summary.json` reports mean and nearest-rank P99 feedback.

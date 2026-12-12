@@ -13,9 +13,7 @@ endif()
 
 include(cmake/Dependencies.cmake)
 find_package(OpenMP REQUIRED COMPONENTS CXX)
-add_subdirectory(reference)
-add_subdirectory(exact)
-add_subdirectory(window)
+add_subdirectory(src)
 add_subdirectory(ingress)
 
 include(CTest)

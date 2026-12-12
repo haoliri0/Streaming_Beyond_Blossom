@@ -9,3 +9,19 @@ processing and long trajectories. Original file notices are retained.
 See licenses/Beyond-Blossom-NOTICE.txt for upstream attribution and
 licenses/Stim.txt for the Stim license. The CMake build downloads the
 pinned upstream source trees as specified in cmake/Dependencies.cmake.
+
+Source adaptations
+
+The pinned Beyond Blossom revision is
+0b6768e315f54e61cfd8d6e8a205cc68542eef1f. Beyond Blossom credits the
+PyMatching contributors, including Oscar Higgott and Craig Gidney.
+
+- cmake/LongTrajectories.cmake adapts the reference grid to long records.
+  src/native/ extends the structured grid and one-hop predecoder registries
+  and provides read-mostly tables for the streaming kernels.
+- src/exact/sync/ adapts blossom-region storage and exposes temporal cuts
+  through the lazy flooder. src/exact/temporal/ adds shared topology,
+  queue tracking, structured witnesses and paged repair for v3 and v4.
+- src/window/overlay/ adapts grid and predecoder headers for shared tables.
+  The synchronous, temporal and asynchronous CSS modes retain the window
+  implementations used in the paper (V50, V10 and V79 respectively).

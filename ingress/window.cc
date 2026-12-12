@@ -1,6 +1,6 @@
 #include "consumer.h"
 #include "fast_window.h"
-#include "tuning/worker_cpus.h"
+#include "worker_cpus.h"
 int main(int argc,char** argv)try{
     if(argc!=5)throw std::invalid_argument("window_consumer GRAPH DATA_FD RESULT_FD FIRST_TRACE");
     sbb::Graph g(argv[1]);sbb::timing::CpuBudget cpus(2);sbb::FastWindowDecoder d(g,cpus.workers());
